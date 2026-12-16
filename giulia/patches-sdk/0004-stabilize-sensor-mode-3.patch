@@ -1,42 +1,136 @@
-From 4b3f65bfa250e5276190462940d5410a5c780ef7 Mon Sep 17 00:00:00 2001
-From: ronardnx <dragosh.rotaru.dragosh@gmail.com>
-Date: Mon, 28 Sep 2026 16:43:59 +0000
-Subject: [PATCH] sdk: Stabilize sensor mode 3 prior to capture
+From: 0mar99 <omarag9099@gmail.com>
+Date: Wed, 16 Dec 2026 00:47:25 +0000
+Subject: [PATCH] sdk: Count settled preview time toward the mode 3 guard
 
----
- .../ocs/camera/producer/mode/PhotoMode.smali  | 19 +++++++++++++++++++
- 1 file changed, 19 insertions(+)
+diff --git a/smali/com/oplus/ocs/camera/consumer/ConsumerImpl.smali b/smali/com/oplus/ocs/camera/consumer/ConsumerImpl.smali
+--- a/smali/com/oplus/ocs/camera/consumer/ConsumerImpl.smali
++++ b/smali/com/oplus/ocs/camera/consumer/ConsumerImpl.smali
+@@ -110,7 +110,11 @@
+
+ .field private final mSaveResultToDngLock:Ljava/lang/Object;
+
+-.field private mSensorModeListResult:[I
++.field private volatile mFirstDolPreview:J
++
++.field private volatile mLastDolPreview:J
++
++.field private volatile mSensorModeListResult:[I
+
+ .field private final mUxOfMetaLock:Ljava/lang/Object;
+
+@@ -4192,6 +4196,8 @@
+
+     .line 1450
+     :goto_0
++    invoke-direct {p0}, Lcom/oplus/ocs/camera/consumer/ConsumerImpl;->recordDolPreview()V
++
+     iget-object v1, v0, Lcom/oplus/ocs/camera/common/util/CameraRequestTag;->mCallback:Ljava/lang/Object;
+
+     instance-of v1, v1, Lcom/oplus/ocs/camera/appinterface/CameraPreviewCallbackAdapter;
+@@ -6663,6 +6669,68 @@
+     return-wide p0
+ .end method
+
++# Credit only consecutive single-sensor DOL results. A mode list cannot
++# establish which physical camera supplied the current short exposure.
++.method private recordDolPreview()V
++    .locals 6
++
++    iget-object v0, p0, Lcom/oplus/ocs/camera/consumer/ConsumerImpl;->mSensorModeListResult:[I
++    if-eqz v0, :reset
++    array-length v1, v0
++    const/4 v2, 0x1
++    if-ne v1, v2, :reset
++    const/4 v1, 0x0
++    aget v0, v0, v1
++    const/4 v1, 0x3
++    if-ne v0, v1, :reset
++
++    invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
++    move-result-wide v0
++    iget-wide v2, p0, Lcom/oplus/ocs/camera/consumer/ConsumerImpl;->mLastDolPreview:J
++    sub-long v2, v0, v2
++    const-wide/16 v4, 0x46
++    cmp-long v2, v2, v4
++    if-lez v2, :publish
++    iput-wide v0, p0, Lcom/oplus/ocs/camera/consumer/ConsumerImpl;->mFirstDolPreview:J
++
++    :publish
++    iput-wide v0, p0, Lcom/oplus/ocs/camera/consumer/ConsumerImpl;->mLastDolPreview:J
++    return-void
++
++    :reset
++    const-wide/16 v0, 0x0
++    iput-wide v0, p0, Lcom/oplus/ocs/camera/consumer/ConsumerImpl;->mLastDolPreview:J
++    return-void
++.end method
++
++.method public getDolWaitMillis()I
++    .locals 7
++
++    const-wide/16 v0, 0x46
++    iget-wide v2, p0, Lcom/oplus/ocs/camera/consumer/ConsumerImpl;->mLastDolPreview:J
++    invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
++    move-result-wide v4
++    sub-long/2addr v4, v2
++    cmp-long v6, v4, v0
++    if-gtz v6, :full
++    iget-wide v4, p0, Lcom/oplus/ocs/camera/consumer/ConsumerImpl;->mFirstDolPreview:J
++    sub-long/2addr v2, v4
++    const-wide/16 v4, 0x0
++    cmp-long v6, v2, v4
++    if-lez v6, :full
++    sub-long/2addr v0, v2
++    invoke-static {v0, v1, v4, v5}, Ljava/lang/Math;->max(JJ)J
++    move-result-wide v0
++
++    :full
++    long-to-int v2, v0
++    const-string v3, "OplusDolWaitMs"
++    invoke-static {v2}, Ljava/lang/Integer;->toString(I)Ljava/lang/String;
++    move-result-object v4
++    invoke-static {v3, v4}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++    return v2
++.end method
++
+ .method public getSensorModeListResult()[I
+     .locals 0
+
+@@ -9753,6 +9821,9 @@
+ .method public onSessionClosed()V
+     .locals 3
+
++    const-wide/16 v0, 0x0
++    iput-wide v0, p0, Lcom/oplus/ocs/camera/consumer/ConsumerImpl;->mLastDolPreview:J
++
+     .line 882
+     invoke-direct {p0}, Lcom/oplus/ocs/camera/consumer/ConsumerImpl;->isNeedApsProcessor()Z
 
 diff --git a/smali/com/oplus/ocs/camera/producer/mode/PhotoMode.smali b/smali/com/oplus/ocs/camera/producer/mode/PhotoMode.smali
-index dc165b7..78131c3 100644
 --- a/smali/com/oplus/ocs/camera/producer/mode/PhotoMode.smali
 +++ b/smali/com/oplus/ocs/camera/producer/mode/PhotoMode.smali
-@@ -8185,6 +8185,25 @@
-     return v1
- 
-     :cond_a
+@@ -8047,6 +8047,24 @@
+
+     .line 2249
+     :cond_6
++    # Only the matching-mode exit reaches here. Keep the SDK timeout path.
 +    const/4 v8, 0x3
++    if-ne v7, v8, :goto_3
++    iget-object v8, p3, Lcom/oplus/ocs/camera/common/util/CameraRequestTag;->mConsumerInterface:Lcom/oplus/ocs/camera/ProducerConsumerInterfaceContract$ConsumerInterface;
++    instance-of v9, v8, Lcom/oplus/ocs/camera/consumer/ConsumerImpl;
++    if-eqz v9, :fallback_dol
++    check-cast v8, Lcom/oplus/ocs/camera/consumer/ConsumerImpl;
++    invoke-virtual {v8}, Lcom/oplus/ocs/camera/consumer/ConsumerImpl;->getDolWaitMillis()I
++    move-result v8
++    if-eqz v8, :goto_3
++    int-to-long v8, v8
++    goto :wait_dol
 +
-+    if-ne v7, v8, :cond_no_dol_wait
-+
-+    const-string v8, "OplusSensorMode"
-+
-+    const-string v9, "stabilizing sensor mode 3 (70ms)"
-+
-+    invoke-static {v8, v9}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
-+
++    :fallback_dol
 +    const-wide/16 v8, 0x46
 +
-+    :try_start_dol_wait
-+    invoke-static {v8, v9}, Ljava/lang/Thread;->sleep(J)V
-+    :try_end_dol_wait
-+    .catch Ljava/lang/InterruptedException; {:try_start_dol_wait .. :try_end_dol_wait} :catch_dol_wait
-+
-+    :catch_dol_wait
-+    :cond_no_dol_wait
-     return v2
- 
-     :cond_b
--- 
-2.43.0
++    :wait_dol
++    invoke-static {v8, v9}, Landroid/os/SystemClock;->sleep(J)V
+     :goto_3
+     new-instance p3, Lcom/oplus/ocs/camera/producer/mode/PhotoMode$$ExternalSyntheticLambda17;
 

@@ -1,0 +1,42 @@
+From: 0mar99 <omarag9099@gmail.com>
+Date: Wed, 16 Dec 2026 00:47:25 +0000
+Subject: [PATCH] sdk: Use capture result master pipeline during zoom transitions
+
+diff --git a/smali/com/oplus/ocs/camera/producer/info/CameraConfigHelper.smali b/smali/com/oplus/ocs/camera/producer/info/CameraConfigHelper.smali
+--- a/smali/com/oplus/ocs/camera/producer/info/CameraConfigHelper.smali
++++ b/smali/com/oplus/ocs/camera/producer/info/CameraConfigHelper.smali
+@@ -1303,6 +1303,15 @@
+
+ .method public static getConfigValue(Ljava/lang/String;)Ljava/lang/String;
+     .locals 1
++
++    const-string v0, "com.oplus.not.check.zoom.state.support"
++    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    move-result v0
++    if-eqz v0, :stock_zoom
++    const-string v0, "1"
++    return-object v0
++
++    :stock_zoom
+
+     .line 757
+     invoke-static {}, Lcom/oplus/ocs/camera/producer/info/CameraConfigHelper;->checkVendorTagReady()V
+diff --git a/smali/com/oplus/ocs/camera/configure/CameraConfigure.smali b/smali/com/oplus/ocs/camera/configure/CameraConfigure.smali
+--- a/smali/com/oplus/ocs/camera/configure/CameraConfigure.smali
++++ b/smali/com/oplus/ocs/camera/configure/CameraConfigure.smali
+@@ -1259,6 +1259,15 @@
+     .locals 2
+     .annotation build Landroidx/annotation/Nullable;
+     .end annotation
++
++    const-string v0, "com.oplus.not.check.zoom.state.support"
++    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    move-result v0
++    if-eqz v0, :stock_zoom
++    const-string v0, "1"
++    return-object v0
++
++    :stock_zoom
+
+     .line 319
+     invoke-static {}, Lcom/oplus/ocs/camera/consumer/apsAdapter/adapter/ProtobufConfigureHelper;->isFeatureConfigureFileExist()Z
