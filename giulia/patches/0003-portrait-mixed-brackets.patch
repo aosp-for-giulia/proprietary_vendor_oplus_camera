@@ -1,6 +1,6 @@
 From: 0mar99 <omarag9099@gmail.com>
 Date: Wed, 16 Dec 2026 00:52:48 +0000
-Subject: [PATCH] camera: Use capture EV list for mixed rear portrait brackets
+Subject: [PATCH] camera: Use capture EV list for rear Photo HDR and mixed Portrait brackets
 
 Use the OEM cleanup branch before constructing CMD_PRE_EVLIST or its
 companion bundle. Leave the APS decision, targets and merge count intact.
@@ -8,23 +8,53 @@ companion bundle. Leave the APS decision, targets and merge count intact.
 diff --git a/smali_classes12/com/oplus/camera/module/BaseMode.smali b/smali_classes12/com/oplus/camera/module/BaseMode.smali
 --- a/smali_classes12/com/oplus/camera/module/BaseMode.smali
 +++ b/smali_classes12/com/oplus/camera/module/BaseMode.smali
-@@ -74323,12 +74323,44 @@
+@@ -74323,12 +74323,70 @@
      iget v3, p1, Ln8/e;->U0:I
 
      .line 653
      .line 654
      if-nez v3, :cond_1f
 
-+    # Mixed ZSL and post-shutter RAW brackets can lose the short buffer
-+    # during offline conversion. Use the normal capture EV list instead.
++    # Keep RAW16 HDR exposure submission with the capture request when
++    # early EV submission can lose a short buffer during offline processing.
++    iget v3, p1, Ln8/e;->c:I
++    const/16 v6, 0x20
++    if-ne v3, v6, :pre_ev_normal
++    invoke-virtual {p0}, Lcom/oplus/camera/module/BaseMode;->isFrontCamera()Z
++    move-result v3
++    if-nez v3, :pre_ev_normal
++
++    const-string v3, "common"
++    iget-object v6, p0, Lcom/oplus/camera/module/BaseMode;->B0:Ljava/lang/String;
++    invoke-virtual {v3, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    move-result v3
++    if-eqz v3, :check_portrait
++
++    # Photo Turbo HDR uses four ZSL frames with an optional fifth exposure.
++    iget v3, p1, Ln8/e;->o:I
++    const/16 v6, 0x32
++    if-ne v3, v6, :pre_ev_normal
++    iget v3, p1, Ln8/e;->g:I
++    const/4 v6, 0x1
++    if-ne v3, v6, :pre_ev_normal
++    iget v3, p1, Ln8/e;->f:I
++    const/4 v6, 0x4
++    if-ne v3, v6, :pre_ev_normal
++    iget v3, p1, Ln8/e;->e:I
++    if-lt v3, v6, :pre_ev_normal
++    const/4 v6, 0x5
++    if-gt v3, v6, :pre_ev_normal
++
++    const-string v3, "OplusPhoto"
++    const-string v6, "Turbo HDR, using capture EV list"
++    invoke-static {v3, v6}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++    goto/16 :cond_1f
++
++    :check_portrait
 +    iget v3, p1, Ln8/e;->f:I
 +    if-lez v3, :pre_ev_normal
 +    iget v6, p1, Ln8/e;->e:I
 +    if-le v6, v3, :pre_ev_normal
-+    iget v3, p1, Ln8/e;->c:I
-+    const/16 v6, 0x20
-+    if-ne v3, v6, :pre_ev_normal
-+
 +    iget v3, p1, Ln8/e;->o:I
 +    const/16 v6, 0x30
 +    if-eq v3, v6, :pre_ev_check_portrait
@@ -37,10 +67,6 @@ diff --git a/smali_classes12/com/oplus/camera/module/BaseMode.smali b/smali_clas
 +    invoke-virtual {v3, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 +    move-result v3
 +    if-eqz v3, :pre_ev_normal
-+    invoke-virtual {p0}, Lcom/oplus/camera/module/BaseMode;->isFrontCamera()Z
-+    move-result v3
-+    if-nez v3, :pre_ev_normal
-+
 +    const-string v3, "OplusPortrait"
 +    const-string v6, "Mixed bracket, using capture EV list"
 +    invoke-static {v3, v6}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
