@@ -25,6 +25,15 @@ PRODUCT_SYSTEM_EXT_PROPERTIES += \
     ro.oplus.system.camera.name=com.oplus.camera \
     ro.oplus.camera.speechassist=true
 
+# AIUnit uses the source firmware version and series for model configuration.
+PRODUCT_PRODUCT_PROPERTIES += \
+    ro.build.version.ota=CPH2691_11.A.01_001_202609111849 \
+    ro.oplus.product.series=OnePlus_Ace_Series
+
+ifeq ($(TARGET_BUILD_VARIANT),user)
+PRODUCT_PRODUCT_PROPERTIES += ro.build.release_type=true
+endif
+
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.build.version.oplusrom=V16.1.0 \
     ro.com.google.lens.oem_camera_package=com.oplus.camera \

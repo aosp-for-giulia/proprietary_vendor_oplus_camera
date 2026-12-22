@@ -60,19 +60,78 @@ check(decode_permission in manifest("OplusPermissions"), "Missing Gallery decode
 
 framework = out.parent / "system/framework/oplus-fwk.jar"
 api = ET.fromstring(run("dexdump", "-l", "xml", framework))
-level = api.find("./package[@name='com.oplus.util']/class[@name='OplusPlatformLevelUtils']")
-check(level is not None, "Missing Gallery performance level API")
-for name, result, args in (
-    ("getInstance", "com.oplus.util.OplusPlatformLevelUtils", ["android.content.Context"]),
-    ("getPlatformLevel", "int", ["int"]),
-    ("getPlatformAnimationLevel", "int", []),
-    ("getPlatformGaussianLevel", "int", []),
-):
-    method = level.find(f"method[@name='{name}'][@visibility='public']")
-    check(method is not None and method.get("return") == result
-          and method.get("static") == ("true" if name == "getInstance" else "false")
-          and [arg.get("type") for arg in method.findall("parameter")] == args,
-          f"Missing or incompatible OplusPlatformLevelUtils.{name}")
+
+
+def check_method(owner, name, result, *args, static=False):
+    package, _, cls = owner.rpartition(".")
+    tag = "constructor" if name == "<init>" else f"method[@name='{name}']"
+    methods = api.findall(f"./package[@name='{package}']/class[@name='{cls}']/{tag}")
+    check(any(m.get("visibility") == "public" and m.get("return") == result
+              and m.get("static") == str(static).lower()
+              and [a.get("type") for a in m.findall("parameter")] == list(args)
+              for m in methods), f"Missing or incompatible {owner}.{name}")
+
+
+level = "com.oplus.util.OplusPlatformLevelUtils"
+check_method(level, "getInstance", level, "android.content.Context", static=True)
+check_method(level, "getPlatformLevel", "int", "int")
+check_method(level, "getPlatformAnimationLevel", "int")
+check_method(level, "getPlatformGaussianLevel", "int")
+job = "com.oplus.app.job.OplusJobInfo$Builder"
+check_method(job, "<init>", None, "android.app.job.JobInfo$Builder")
+check_method(job, "setRequiresChargingRestriction", "void", "boolean")
+check_method("com.oplus.osense.eventinfo.EventConfig", "getEventSet", "java.util.Set")
+event = "com.oplus.wrapper.util.StatsEvent"
+builder = event + "$Builder"
+check_method(event, "newBuilder", builder, static=True)
+check_method(builder, "setAtomId", builder, "int")
+check_method(builder, "usePooledBuffer", builder)
+for method, arg in (("writeInt", "int"), ("writeLong", "long"), ("writeFloat", "float"),
+                    ("writeString", "java.lang.String")):
+    check_method(builder, method, builder, arg)
+check_method(builder, "build", event)
+check_method("com.oplus.wrapper.util.StatsLog", "write", "void", event, static=True)
+factory = "com.oplus.shortcuts.AppPredictorFactory"
+predictor = "com.oplus.wrapper.app.prediction.AppPredictor"
+check_method(factory, "<init>", None, "android.content.Context", "java.lang.String",
+             "android.content.IntentFilter", "boolean")
+check_method(factory, "create", predictor, "android.os.UserHandle")
+loader = "com.oplus.shortcuts.ShortcutLoader"
+check_method(loader, "<init>", None, "android.content.Context", predictor,
+             "android.os.UserHandle", "android.content.IntentFilter",
+             "java.util.function.Consumer")
+check_method(loader, "queryShortcuts", "void",
+             "com.oplus.shortcuts.chooser.DisplayResolveInfo[]")
+target = "com.oplus.shortcuts.chooser.TargetInfo"
+check_method(target, "prepareIntentForCrossProfileLaunch", "void", "android.app.Activity",
+             "android.content.Intent", "int", static=True)
+check_method(target, "mergeRefinementIntoMatchingBaseIntent", "android.content.Intent",
+             "android.content.Intent", "android.content.Intent", static=True)
+display = "com.oplus.shortcuts.chooser.DisplayResolveInfo"
+check_method(display, "newDisplayResolveInfo", display, "android.content.Intent",
+             "android.content.pm.ResolveInfo", "java.lang.CharSequence",
+             "java.lang.CharSequence", "android.content.Intent", static=True)
+check_method("com.oplus.shortcuts.chooser.SelectableTargetInfo", "newSelectableTargetInfo",
+             target, display, "android.content.pm.ResolveInfo", "android.content.Intent",
+             "android.content.ComponentName", "java.lang.CharSequence",
+             "android.graphics.drawable.Icon", "android.os.Bundle", "float",
+             "android.content.pm.ShortcutInfo",
+             "com.oplus.wrapper.app.prediction.AppTarget", "android.content.Intent",
+             static=True)
+policy = (out / "etc/selinux/system_ext_sepolicy.cil").read_text()
+check("(allow platform_app app_data_file (file (execute)))" in policy,
+      "Gallery cannot execute downloaded editor libraries")
+
+seapp = (out / "etc/selinux/system_ext_seapp_contexts").read_text().splitlines()
+for process in ("com.oplus.aiunit", "com.oplus.aiunit:worker*"):
+    selectors = {"user=_app", "isPrivApp=true", "seinfo=platform", f"name={process}",
+                 "domain=priv_app", "type=privapp_data_file", "levelFrom=user"}
+    check(any(selectors.issubset(line.split()) for line in seapp), f"Missing policy for {process}")
+
+props = (out.parent / "product/etc/build.prop").read_text().splitlines()
+for prefix in ("ro.build.version.ota=CPH2691_", "ro.oplus.product.series=OnePlus_Ace_Series",
+               "ro.build.release_type=true"):
+    check(any(line.startswith(prefix) for line in props), f"Missing AIUnit property {prefix}")
 
 check("uses-library:'com.oplus.camera.unit.sdk'" in run("aapt2", "dump", "badging", apk("OplusCamera")),
       "Camera SDK is not required")
