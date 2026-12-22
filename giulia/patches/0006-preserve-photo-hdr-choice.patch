@@ -1,0 +1,149 @@
+diff --git a/smali/com/oplus/camera/CameraManager.smali b/smali/com/oplus/camera/CameraManager.smali
+--- a/smali/com/oplus/camera/CameraManager.smali
++++ b/smali/com/oplus/camera/CameraManager.smali
+@@ -47167,21 +47167,11 @@
+
+     invoke-static {v4, v9}, Lm8/c;->e(Ljava/lang/String;Ljava/util/function/Supplier;)V
+
+     .line 214
+     :goto_8
+-    sget-object v9, Lb7/e;->h:Lj8/a;
+-
+-    invoke-static {v6, v9}, Lj8/a;->e(ILj8/a;)Lj8/a;
+-
+-    move-result-object v10
+-
+-    const-string v11, "auto"
+-
+-    .line 215
+-    invoke-virtual {v8, v10, v11, v5}, Lcom/oplus/camera/data/DataManager$b;->d(Lj8/a;Ljava/lang/Object;Z)Lcom/oplus/camera/data/DataManager$b;
+-
++    # Keep each camera's saved Photo HDR mode when resetting transient settings.
+     .line 216
+     sget-object v10, Lpa/a;->l:Lj8/a;
+
+     invoke-static {v6, v10}, Lj8/a;->e(ILj8/a;)Lj8/a;
+
+@@ -47232,18 +47222,11 @@
+
+     move-result-object v6
+
+     invoke-virtual {v8, v6}, Lcom/oplus/camera/data/DataManager$b;->c(Lj8/a;)Lcom/oplus/camera/data/DataManager$b;
+
+-    .line 222
+-    invoke-static {v5, v9}, Lj8/a;->e(ILj8/a;)Lj8/a;
+-
+-    move-result-object v6
+-
+-    .line 223
+-    invoke-virtual {v8, v6, v11, v5}, Lcom/oplus/camera/data/DataManager$b;->d(Lj8/a;Ljava/lang/Object;Z)Lcom/oplus/camera/data/DataManager$b;
+-
++    # Keep the rear Photo HDR preference too.
+     .line 224
+     invoke-static {v5, v10}, Lj8/a;->e(ILj8/a;)Lj8/a;
+
+     move-result-object v6
+
+diff --git a/smali/pa/n.smali b/smali/pa/n.smali
+--- a/smali/pa/n.smali
++++ b/smali/pa/n.smali
+@@ -8836,30 +8836,11 @@
+     const/4 v0, 0x5
+
+     .line 18
+     if-ne v0, p1, :cond_0
+
+-    .line 19
+-    .line 20
+-    invoke-static {}, Lcom/oplus/camera/data/DataManager;->getInstance()Lcom/oplus/camera/data/DataManager;
+-
+-    .line 21
+-    .line 22
+-    .line 23
+-    move-result-object p1
+-
+-    .line 24
+-    sget-object v1, Lb7/e;->h:Lj8/a;
+-
+-    .line 25
+-    .line 26
+-    const-string v2, "on"
+-
+-    .line 27
+-    .line 28
+-    invoke-virtual {p1, v1, v2}, Lcom/oplus/camera/data/DataManager;->g(Lj8/a;Ljava/lang/Object;)V
+-
++    # Refresh the HDR control without forcing HDR on when resuming.
+     .line 29
+     .line 30
+     .line 31
+     invoke-virtual {p0}, Lcom/oplus/camera/feature/arch/mvp/y;->getMainUIContainer()Ljl/b;
+
+@@ -12005,66 +11986,12 @@
+     move-result-object p1
+
+     .line 599
+     invoke-virtual {p1, p2, v0}, Lcom/oplus/camera/data/DataManager;->g(Lj8/a;Ljava/lang/Object;)V
+
+-    .line 600
+-    .line 601
+-    .line 602
+-    new-instance p1, Lk6/b;
+-
+-    .line 603
+-    .line 604
+-    const/16 p2, 0x1d
+-
+-    .line 605
+-    .line 606
+-    invoke-direct {p1, p2}, Lk6/b;-><init>(I)V
+-
+-    .line 607
+-    .line 608
+-    .line 609
+-    invoke-static {v5, p1}, Lm8/c;->e(Ljava/lang/String;Ljava/util/function/Supplier;)V
+-
+-    .line 610
+-    .line 611
+-    .line 612
+-    sget-object p1, Lpa/a;->i:Lj8/a;
+-
+-    .line 613
+-    .line 614
+-    iget-object p2, p1, Lj8/a;->f:Ljava/lang/String;
+-
+-    .line 615
+-    .line 616
+-    invoke-virtual {p0}, Lcom/oplus/camera/feature/arch/mvp/y;->isFrontCamera()Z
+-
+-    .line 617
+-    .line 618
+-    .line 619
+-    move-result v0
+-
+-    .line 620
+-    invoke-static {p2, v0}, Lcom/oplus/camera/common/config/CameraSettingsConfig;->getOptionKeyDefaultValue(Ljava/lang/String;Z)Ljava/lang/String;
+-
+-    .line 621
+-    .line 622
+-    .line 623
+-    move-result-object p2
+-
+-    .line 624
+-    invoke-static {}, Lcom/oplus/camera/data/DataManager;->getInstance()Lcom/oplus/camera/data/DataManager;
+-
+-    .line 625
+-    .line 626
+-    .line 627
+-    move-result-object v0
+-
+-    .line 628
+-    invoke-virtual {v0, p1, p2}, Lcom/oplus/camera/data/DataManager;->g(Lj8/a;Ljava/lang/Object;)V
+-
++    # Clear the reopen flag above, then refresh from the saved preference.
+     .line 629
+     .line 630
+     .line 631
+     new-instance p1, Landroidx/appcompat/widget/x0;
+
+     .line 632

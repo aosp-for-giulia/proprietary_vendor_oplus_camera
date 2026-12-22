@@ -1,0 +1,18 @@
+diff --git a/smali/com/oplus/camera/common/config/CameraSettingsConfig.smali b/smali/com/oplus/camera/common/config/CameraSettingsConfig.smali
+--- a/smali/com/oplus/camera/common/config/CameraSettingsConfig.smali
++++ b/smali/com/oplus/camera/common/config/CameraSettingsConfig.smali
+@@ -1747,13 +1747,13 @@
+     .line 7
+     .line 8
+     const-string v1, "pref_camera_hdr_mode_key_default_back_camera"
+
+     .line 9
+     .line 10
+-    const-string v2, "auto"
++    const-string v2, "off"
+
+     .line 11
+     .line 12
+     invoke-virtual {v0, v1, v2}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+     .line 13
