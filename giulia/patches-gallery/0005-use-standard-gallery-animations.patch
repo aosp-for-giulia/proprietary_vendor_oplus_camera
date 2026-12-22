@@ -1,0 +1,82 @@
+diff --git a/smali/com/coui/appcompat/poplist/BasePopupMenuAnimationController.smali b/smali/com/coui/appcompat/poplist/BasePopupMenuAnimationController.smali
+--- a/smali/com/coui/appcompat/poplist/BasePopupMenuAnimationController.smali
++++ b/smali/com/coui/appcompat/poplist/BasePopupMenuAnimationController.smali
+@@ -618,5 +618,6 @@
+
+     .line 1
+-    iget-boolean v0, p0, Lcom/coui/appcompat/poplist/BasePopupMenuAnimationController;->mEnableRenderThreadAnimation:Z
++    # Use NormalAnimationExecutor without the OxygenOS render thread.
++    const/4 v0, 0x0
+
+     .line 2
+diff --git a/smali/com/oplus/aiunit/vision/r89.smali b/smali/com/oplus/aiunit/vision/r89.smali
+--- a/smali/com/oplus/aiunit/vision/r89.smali
++++ b/smali/com/oplus/aiunit/vision/r89.smali
+@@ -445,4 +445,21 @@
+     .locals 1
+
++    # Keep the built-in UI thread animations for photo transitions and springs.
++    const-string/jumbo v0, "is_support_transition_render_anim"
++    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    move-result v0
++    if-nez v0, :use_ui_thread
++
++    const-string/jumbo v0, "is_support_render_spring_anim"
++    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    move-result v0
++    if-eqz v0, :read_config
++
++    :use_ui_thread
++    const/4 v0, 0x0
++    return v0
++
++    :read_config
++
+     .line 1
+     and-int/lit8 p0, p0, 0x2
+diff --git a/smali_classes2/com/oplus/aiunit/vision/fxs.smali b/smali_classes2/com/oplus/aiunit/vision/fxs.smali
+--- a/smali_classes2/com/oplus/aiunit/vision/fxs.smali
++++ b/smali_classes2/com/oplus/aiunit/vision/fxs.smali
+@@ -171,5 +171,5 @@
+
+     .line 104
+-    sget-object p0, Lcom/oplus/gallery/basebiz/transition/TransitionAnimStrategy;->RENDER:Lcom/oplus/gallery/basebiz/transition/TransitionAnimStrategy;
++    sget-object p0, Lcom/oplus/gallery/basebiz/transition/TransitionAnimStrategy;->NORMAL:Lcom/oplus/gallery/basebiz/transition/TransitionAnimStrategy;
+
+     .line 106
+diff --git a/smali_classes2/com/oplus/aiunit/vision/ags.smali b/smali_classes2/com/oplus/aiunit/vision/ags.smali
+--- a/smali_classes2/com/oplus/aiunit/vision/ags.smali
++++ b/smali_classes2/com/oplus/aiunit/vision/ags.smali
+@@ -16,10 +16,6 @@
+     .line 2
+     .line 3
+-    invoke-static {}, Lcom/oplus/aiunit/vision/cc3;->a()Z
+-
+-    .line 4
+-    .line 5
+-    .line 6
+-    move-result p0
++    # PhotoAnimatedReplacementView also checks the Android API level directly.
++    const/4 p0, 0x0
+
+     .line 7
+diff --git a/smali_classes4/com/oplus/aiunit/vision/jy5.smali b/smali_classes4/com/oplus/aiunit/vision/jy5.smali
+--- a/smali_classes4/com/oplus/aiunit/vision/jy5.smali
++++ b/smali_classes4/com/oplus/aiunit/vision/jy5.smali
+@@ -67,14 +67,6 @@
+     .line 17
+     .line 18
+-    const/16 v1, 0x22
+-
+-    .line 19
+-    .line 20
+-    invoke-static {v1}, Lcom/oplus/aiunit/vision/dop;->b(I)Z
+-
+-    .line 21
+-    .line 22
+-    .line 23
+-    move-result v1
++    # Use the standard alpha animator for brightness comparison.
++    const/4 v1, 0x0
+
+     .line 24
