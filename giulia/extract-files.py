@@ -63,8 +63,6 @@ blob_fixups = {
         .binary_regex_replace(b'libNativeWinBuffExchange\\.so', b'xibNativeWinBuffExchange.so'),
     'system_ext/priv-app/OplusCamera/OplusCamera.apk': blob_fixup()
         .apktool_patch('patches'),
-    'system_ext/framework/com.oplus.camera.unit.sdk.jar': blob_fixup()
-        .apktool_patch('patches-sdk'),
     'system_ext/priv-app/OppoGallery2/OppoGallery2.apk': blob_fixup()
         .apktool_patch('patches-gallery'),
     'odm/etc/init/init.camera_process.rc': blob_fixup()

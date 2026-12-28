@@ -1,0 +1,8 @@
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -520,3 +520,3 @@
+         <property android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY" android:value="true"/>
+-        <uses-library android:name="com.oplus.camera.unit.sdk" android:required="false"/>
++        <uses-library android:name="com.oplus.camera.unit.sdk" android:required="true"/>
+         <provider android:authorities="com.oplus.camera.fileprovider" android:exported="false" android:grantUriPermissions="true" android:name="com.oplus.scanengine.router.ShareFileProvider">

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extend_features>
+    <app_feature name="os.graphic.gallery.collage.livephoto" args="boolean:true" />
+    <app_feature name="os.graphic.gallery.photoeditor.aibesttake" args="int:1" />
+</extend_features>
