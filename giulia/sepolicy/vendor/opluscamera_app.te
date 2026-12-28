@@ -1,0 +1,7 @@
+# Only traverse /data/vendor to reach the labeled camera directories.
+allow opluscamera_app vendor_data_file:dir search;
+allow opluscamera_app vendor_camera_update_data_file:dir create_dir_perms;
+allow opluscamera_app vendor_camera_update_data_file:file create_file_perms;
+
+allow opluscamera_app proc_ufs_file:file r_file_perms;
+allow opluscamera_app vendor_xdsp_device:chr_file r_file_perms;

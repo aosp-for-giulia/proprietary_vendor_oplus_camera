@@ -58,5 +58,5 @@ $(call soong_config_set_bool,camera,override_format_from_reserved,true)
 # Inherit from camera-vendor.mk
 $(call inherit-product, vendor/oplus/camera/giuliac/blobs/blobs-vendor.mk)
 
-# Common SEpolicy
+# Camera SELinux policy
 include vendor/oplus/camera/sepolicy/SEPolicy.mk

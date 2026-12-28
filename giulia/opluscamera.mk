@@ -44,5 +44,8 @@ PRODUCT_PRODUCT_PROPERTIES += \
 $(call inherit-product, hardware/oplus/oplus-fwk/oplus-fwk.mk)
 $(call inherit-product, vendor/oplus/camera/giulia/blobs/blobs-vendor.mk)
 
-# Common SEpolicy
+# Camera SELinux policy
 include vendor/oplus/camera/sepolicy/SEPolicy.mk
+BOARD_SEPOLICY_M4DEFS += oplus_camera_giulia=true
+BOARD_VENDOR_SEPOLICY_DIRS += vendor/oplus/camera/giulia/sepolicy/vendor
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/oplus/camera/giulia/sepolicy/private
