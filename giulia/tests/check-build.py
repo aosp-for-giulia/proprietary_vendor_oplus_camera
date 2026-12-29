@@ -133,7 +133,10 @@ for prefix in ("ro.build.version.ota=CPH2691_", "ro.oplus.product.series=OnePlus
                "ro.build.release_type=true"):
     check(any(line.startswith(prefix) for line in props), f"Missing AIUnit property {prefix}")
 
-check("uses-library:'com.oplus.camera.unit.sdk'" in run("aapt2", "dump", "badging", apk("OplusCamera")),
+camera = run("aapt2", "dump", "badging", apk("OplusCamera"))
+check("versionCode='60001'" in camera.splitlines()[0],
+      "Re-extract Giulia Camera with the version bump so it supersedes test builds at 60000")
+check("uses-library:'com.oplus.camera.unit.sdk'" in camera,
       "Camera SDK is not required")
 for suffix in ("", ".adapter"):
     jar = Path("framework") / f"com.oplus.camera.unit.sdk{suffix}.jar"

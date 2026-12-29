@@ -1,0 +1,12 @@
+diff --git a/apktool.yml b/apktool.yml
+--- a/apktool.yml
++++ b/apktool.yml
+@@ -12,7 +12,7 @@
+   forcedPackageId: 127
+   renameManifestPackage: null
+ versionInfo:
+-  versionCode: 60000
++  versionCode: 60001
+   versionName: 6.070.230
+ resourcesAreCompressed: false
+ sharedLibrary: false
