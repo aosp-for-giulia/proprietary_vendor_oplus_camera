@@ -73,15 +73,15 @@ blob_fixups = {
 }  # fmt: skip
 
 namespace_imports = [
-    'vendor/oplus/camera/giulia/blobs',
+    'vendor/oplus/camera-giulia',
     'vendor/oneplus/giulia',
     'vendor/oneplus/sm8650-common',
     'hardware/oplus',
 ]
 
 module = ExtractUtilsModule(
-    'blobs',
-    'oplus/camera/giulia',
+    'camera-giulia',
+    'oplus',
     device_rel_path='vendor/oplus/camera/giulia',
     blob_fixups=blob_fixups,
     lib_fixups=lib_fixups,

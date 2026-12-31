@@ -7,7 +7,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
-src = Path(__file__).resolve().parents[1] / "blobs/proprietary/system_ext"
+src = Path("vendor/oplus/camera-giulia/proprietary/system_ext")
 out = Path("out/target/product/giulia/system_ext")
 tools = Path("out/host/linux-x86/bin")
 

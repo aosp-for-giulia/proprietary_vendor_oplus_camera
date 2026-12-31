@@ -2,7 +2,11 @@
 
 Prebuilt stock oplus Camera to include in custom ROM builds.
 
-### How to use?
+For the OnePlus 13R, follow the [Giulia extraction and build guide](giulia/README.md).
+Giulia uses a separate vendor checkout at `vendor/oplus/camera-giulia`.
+Giuliac uses a separate vendor checkout at `vendor/oplus/camera-giuliac`.
+
+### Other devices
 
 1. Clone this repo to `vendor/oplus/camera`
 

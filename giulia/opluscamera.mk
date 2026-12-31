@@ -42,7 +42,7 @@ PRODUCT_PRODUCT_PROPERTIES += \
     ro.oplus.camera.facing.front.need.disable.nfc=1
 
 $(call inherit-product, hardware/oplus/oplus-fwk/oplus-fwk.mk)
-$(call inherit-product, vendor/oplus/camera/giulia/blobs/blobs-vendor.mk)
+$(call inherit-product, vendor/oplus/camera-giulia/camera-giulia-vendor.mk)
 
 # Camera SELinux policy
 include vendor/oplus/camera/sepolicy/SEPolicy.mk
